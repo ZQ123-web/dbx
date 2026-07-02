@@ -282,6 +282,7 @@ export interface JdbcPluginStatus {
 
 export interface DatabaseInfo {
   name: string;
+  size_bytes?: number;
 }
 
 export interface SchemaInfo {
@@ -593,6 +594,7 @@ export interface TreeNode {
   tableName?: string;
   tableType?: string;
   comment?: string | null;
+  sizeBytes?: number | null;
   objectCount?: number;
   loadedKeyCount?: number;
   totalKeyCount?: number;
