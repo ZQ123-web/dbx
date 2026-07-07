@@ -1384,7 +1384,11 @@ pub async fn list_databases(pool: &Pool) -> Result<Vec<DatabaseInfo>, String> {
     let client = checkout_postgres_client(pool, None, super::connection_timeout()).await?;
     let rows = postgres_query_cached(
         &client,
-        "SELECT datname FROM pg_database \
+        "SELECT datname, \
+                CASE WHEN has_database_privilege(datname, 'CONNECT') \
+                     THEN pg_database_size(oid) \
+                     ELSE NULL END AS size_bytes \
+         FROM pg_database \
          WHERE datallowconn = true \
          ORDER BY datname",
         &[],
@@ -1392,7 +1396,10 @@ pub async fn list_databases(pool: &Pool) -> Result<Vec<DatabaseInfo>, String> {
     .await
     .map_err(|e| e.to_string())?;
 
-    Ok(rows.iter().map(|row| DatabaseInfo { name: row.get::<_, String>(0) }).collect())
+    Ok(rows
+        .iter()
+        .map(|row| DatabaseInfo { name: row.get::<_, String>(0), size_bytes: row.try_get::<_, i64>(1).ok() })
+        .collect())
 }
 
 pub async fn list_tables(pool: &Pool, schema: &str) -> Result<Vec<TableInfo>, String> {
