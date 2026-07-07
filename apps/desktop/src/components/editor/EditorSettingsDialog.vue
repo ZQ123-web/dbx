@@ -40,6 +40,8 @@ import {
   type OpenTabsRestoreMode,
   type SqlSemanticDiagnosticsMode,
   type UpdateDownloadSource,
+  type DefaultDataGridSortMode,
+  type DefaultDataGridSortDirection,
   type CustomThemeColors,
   type CustomTheme,
 } from "@/stores/settingsStore";
@@ -266,6 +268,8 @@ const debugLogDownloaded = ref(false);
 const editShowColumnCommentsInHeader = ref(settingsStore.editorSettings.showColumnCommentsInHeader);
 const editShowColumnTypesInHeader = ref(settingsStore.editorSettings.showColumnTypesInHeader);
 const editCompactColumnHeaderActions = ref(settingsStore.editorSettings.compactColumnHeaderActions);
+const editDefaultDataGridSortMode = ref<DefaultDataGridSortMode>(settingsStore.editorSettings.defaultDataGridSortMode);
+const editDefaultDataGridSortDirection = ref<DefaultDataGridSortDirection>(settingsStore.editorSettings.defaultDataGridSortDirection);
 const editDataGridQuickEntry = ref(settingsStore.editorSettings.dataGridQuickEntry);
 const editInfiniteScroll = ref(settingsStore.editorSettings.infiniteScroll);
 const editInfiniteScrollMaxRows = ref(settingsStore.editorSettings.infiniteScrollMaxRows);
@@ -569,6 +573,8 @@ watch(
       editShowColumnCommentsInHeader.value = settingsStore.editorSettings.showColumnCommentsInHeader;
       editShowColumnTypesInHeader.value = settingsStore.editorSettings.showColumnTypesInHeader;
       editCompactColumnHeaderActions.value = settingsStore.editorSettings.compactColumnHeaderActions;
+      editDefaultDataGridSortMode.value = settingsStore.editorSettings.defaultDataGridSortMode;
+      editDefaultDataGridSortDirection.value = settingsStore.editorSettings.defaultDataGridSortDirection;
       editDataGridQuickEntry.value = settingsStore.editorSettings.dataGridQuickEntry;
       editInfiniteScroll.value = settingsStore.editorSettings.infiniteScroll;
       editInfiniteScrollMaxRows.value = settingsStore.editorSettings.infiniteScrollMaxRows;
@@ -664,6 +670,8 @@ function hasChanges(): boolean {
     editShowColumnCommentsInHeader.value !== settingsStore.editorSettings.showColumnCommentsInHeader ||
     editShowColumnTypesInHeader.value !== settingsStore.editorSettings.showColumnTypesInHeader ||
     editCompactColumnHeaderActions.value !== settingsStore.editorSettings.compactColumnHeaderActions ||
+    editDefaultDataGridSortMode.value !== settingsStore.editorSettings.defaultDataGridSortMode ||
+    editDefaultDataGridSortDirection.value !== settingsStore.editorSettings.defaultDataGridSortDirection ||
     editDataGridQuickEntry.value !== settingsStore.editorSettings.dataGridQuickEntry ||
     editInfiniteScroll.value !== settingsStore.editorSettings.infiniteScroll ||
     editInfiniteScrollMaxRows.value !== settingsStore.editorSettings.infiniteScrollMaxRows ||
@@ -717,6 +725,8 @@ async function persistSettings() {
     showColumnCommentsInHeader: editShowColumnCommentsInHeader.value,
     showColumnTypesInHeader: editShowColumnTypesInHeader.value,
     compactColumnHeaderActions: editCompactColumnHeaderActions.value,
+    defaultDataGridSortMode: editDefaultDataGridSortMode.value,
+    defaultDataGridSortDirection: editDefaultDataGridSortDirection.value,
     dataGridQuickEntry: editDataGridQuickEntry.value,
     infiniteScroll: editInfiniteScroll.value,
     infiniteScrollMaxRows: editInfiniteScrollMaxRows.value,
@@ -831,6 +841,8 @@ function resetDefaultsForTab(tab: SettingsCategory) {
     editShowColumnCommentsInHeader.value = DEFAULT_EDITOR_SETTINGS.showColumnCommentsInHeader;
     editShowColumnTypesInHeader.value = DEFAULT_EDITOR_SETTINGS.showColumnTypesInHeader;
     editCompactColumnHeaderActions.value = DEFAULT_EDITOR_SETTINGS.compactColumnHeaderActions;
+    editDefaultDataGridSortMode.value = DEFAULT_EDITOR_SETTINGS.defaultDataGridSortMode;
+    editDefaultDataGridSortDirection.value = DEFAULT_EDITOR_SETTINGS.defaultDataGridSortDirection;
     editDataGridQuickEntry.value = DEFAULT_EDITOR_SETTINGS.dataGridQuickEntry;
     editInfiniteScroll.value = DEFAULT_EDITOR_SETTINGS.infiniteScroll;
     editInfiniteScrollMaxRows.value = DEFAULT_EDITOR_SETTINGS.infiniteScrollMaxRows;
@@ -881,6 +893,8 @@ function resetAllDefaults() {
   editShowColumnCommentsInHeader.value = DEFAULT_EDITOR_SETTINGS.showColumnCommentsInHeader;
   editShowColumnTypesInHeader.value = DEFAULT_EDITOR_SETTINGS.showColumnTypesInHeader;
   editCompactColumnHeaderActions.value = DEFAULT_EDITOR_SETTINGS.compactColumnHeaderActions;
+  editDefaultDataGridSortMode.value = DEFAULT_EDITOR_SETTINGS.defaultDataGridSortMode;
+  editDefaultDataGridSortDirection.value = DEFAULT_EDITOR_SETTINGS.defaultDataGridSortDirection;
   editDataGridQuickEntry.value = DEFAULT_EDITOR_SETTINGS.dataGridQuickEntry;
   editInfiniteScroll.value = DEFAULT_EDITOR_SETTINGS.infiniteScroll;
   editInfiniteScrollMaxRows.value = DEFAULT_EDITOR_SETTINGS.infiniteScrollMaxRows;
@@ -1100,6 +1114,14 @@ function onLocaleChange(v: any) {
 
 function onUpdateDownloadSourceChange(v: any) {
   if (v === "official" || v === "cnb" || v === "atomgit") editUpdateDownloadSource.value = v;
+}
+
+function onDefaultDataGridSortModeChange(v: any) {
+  if (v === "database" || v === "local") editDefaultDataGridSortMode.value = v;
+}
+
+function onDefaultDataGridSortDirectionChange(v: any) {
+  if (v === "asc" || v === "desc") editDefaultDataGridSortDirection.value = v;
 }
 
 function setSidebarObjectDisplay(value: "grouped" | "simple") {
@@ -3258,6 +3280,48 @@ onUnmounted(cleanupPreviewEditor);
 
                 <Separator />
               </template>
+
+              <div class="space-y-3">
+                <div class="text-sm font-medium text-muted-foreground">{{ t("settings.dataGridDisplay") }}</div>
+                <div class="flex flex-col gap-3 rounded-md border bg-muted/20 px-3 py-2 md:flex-row md:items-center md:justify-between">
+                  <div class="min-w-0 space-y-1">
+                    <Label>
+                      {{ t("settings.defaultDataGridSortMode") }}
+                    </Label>
+                    <p class="max-w-2xl text-xs text-muted-foreground">
+                      {{ t("settings.defaultDataGridSortModeDescription") }}
+                    </p>
+                  </div>
+                  <div class="flex shrink-0 gap-2 self-end md:self-auto">
+                    <div class="space-y-1">
+                      <Label for="default-data-grid-sort-mode" class="text-xs text-muted-foreground">{{ t("settings.defaultDataGridSortMode") }}</Label>
+                      <Select :model-value="editDefaultDataGridSortMode" @update:model-value="onDefaultDataGridSortModeChange">
+                        <SelectTrigger id="default-data-grid-sort-mode" class="h-8 w-40">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="local">{{ t("settings.defaultDataGridSortModeCurrentPage") }}</SelectItem>
+                          <SelectItem value="database">{{ t("settings.defaultDataGridSortModeDatabase") }}</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div class="space-y-1">
+                      <Label for="default-data-grid-sort-direction" class="text-xs text-muted-foreground">{{ t("settings.defaultDataGridSortDirection") }}</Label>
+                      <Select :model-value="editDefaultDataGridSortDirection" @update:model-value="onDefaultDataGridSortDirectionChange">
+                        <SelectTrigger id="default-data-grid-sort-direction" class="h-8 w-28">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="asc">{{ t("settings.defaultDataGridSortDirectionAsc") }}</SelectItem>
+                          <SelectItem value="desc">{{ t("settings.defaultDataGridSortDirectionDesc") }}</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <Separator />
 
               <div class="space-y-3">
                 <div class="text-sm font-medium text-muted-foreground">{{ t("settings.exportSection") }}</div>

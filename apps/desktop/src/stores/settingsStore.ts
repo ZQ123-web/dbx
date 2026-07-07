@@ -64,6 +64,8 @@ export type InterfaceLayout = "separated" | "classic";
 
 export type UpdateDownloadSource = "official" | "cnb" | "atomgit";
 export type SqlSemanticDiagnosticsMode = "auto" | "enabled" | "disabled";
+export type DefaultDataGridSortMode = "database" | "local";
+export type DefaultDataGridSortDirection = "asc" | "desc";
 export type OpenTabsRestoreMode = "all" | "pinned" | "none";
 
 export const DEFAULT_SIDEBAR_TABLE_PAGE_SIZE = 1000;
@@ -388,6 +390,8 @@ export interface EditorSettings {
   showColumnCommentsInHeader: boolean;
   showColumnTypesInHeader: boolean;
   compactColumnHeaderActions: boolean;
+  defaultDataGridSortMode: DefaultDataGridSortMode;
+  defaultDataGridSortDirection: DefaultDataGridSortDirection;
   dataGridQuickEntry: boolean;
   dataGridRenderMode: DataGridRenderMode;
   dataGridSearchMode: DataGridSearchMode;
@@ -514,6 +518,8 @@ export const DEFAULT_EDITOR_SETTINGS: EditorSettings = {
   showColumnCommentsInHeader: true,
   showColumnTypesInHeader: true,
   compactColumnHeaderActions: true,
+  defaultDataGridSortMode: "local",
+  defaultDataGridSortDirection: "asc",
   dataGridQuickEntry: false,
   dataGridRenderMode: "canvas",
   dataGridSearchMode: "filter",
@@ -581,6 +587,14 @@ function normalizeCellDetailPanelLayout(value: unknown): CellDetailPanelLayout {
 
 function normalizeDataGridRenderMode(value: unknown): DataGridRenderMode {
   return DATA_GRID_RENDER_MODES.includes(value as DataGridRenderMode) ? (value as DataGridRenderMode) : DEFAULT_EDITOR_SETTINGS.dataGridRenderMode;
+}
+
+function normalizeDefaultDataGridSortMode(value: unknown): DefaultDataGridSortMode {
+  return value === "database" || value === "local" ? value : DEFAULT_EDITOR_SETTINGS.defaultDataGridSortMode;
+}
+
+function normalizeDefaultDataGridSortDirection(value: unknown): DefaultDataGridSortDirection {
+  return value === "desc" ? "desc" : DEFAULT_EDITOR_SETTINGS.defaultDataGridSortDirection;
 }
 
 function normalizeDataGridSearchMode(value: unknown): DataGridSearchMode {
@@ -683,6 +697,7 @@ function normalizeToolbarItems(items: Partial<ToolbarItems> | undefined): Toolba
 }
 
 export function normalizeEditorSettings(settings: Partial<EditorSettings>, existing?: EditorSettings): EditorSettings {
+  const legacyDefaultSortEnabled = (settings as Partial<EditorSettings> & { defaultDataGridSortEnabled?: boolean }).defaultDataGridSortEnabled;
   const sqlSemanticDiagnosticsMode = normalizeSqlSemanticDiagnosticsMode(settings.sqlSemanticDiagnosticsMode, settings.sqlSemanticDiagnosticsEnabled);
   return {
     fontFamily: normalizeFontFamily(settings.fontFamily, DEFAULT_EDITOR_SETTINGS.fontFamily),
@@ -737,6 +752,8 @@ export function normalizeEditorSettings(settings: Partial<EditorSettings>, exist
     showColumnCommentsInHeader: settings.showColumnCommentsInHeader ?? DEFAULT_EDITOR_SETTINGS.showColumnCommentsInHeader,
     showColumnTypesInHeader: settings.showColumnTypesInHeader ?? DEFAULT_EDITOR_SETTINGS.showColumnTypesInHeader,
     compactColumnHeaderActions: settings.compactColumnHeaderActions ?? DEFAULT_EDITOR_SETTINGS.compactColumnHeaderActions,
+    defaultDataGridSortMode: legacyDefaultSortEnabled === false ? "local" : normalizeDefaultDataGridSortMode(settings.defaultDataGridSortMode),
+    defaultDataGridSortDirection: normalizeDefaultDataGridSortDirection(settings.defaultDataGridSortDirection),
     dataGridQuickEntry: settings.dataGridQuickEntry ?? DEFAULT_EDITOR_SETTINGS.dataGridQuickEntry,
     dataGridRenderMode: normalizeDataGridRenderMode(settings.dataGridRenderMode),
     dataGridSearchMode: normalizeDataGridSearchMode(settings.dataGridSearchMode),
@@ -976,6 +993,8 @@ export const useSettingsStore = defineStore("settings", () => {
     if (partial.showColumnCommentsInHeader !== undefined) editorSettings.value.showColumnCommentsInHeader = partial.showColumnCommentsInHeader;
     if (partial.showColumnTypesInHeader !== undefined) editorSettings.value.showColumnTypesInHeader = partial.showColumnTypesInHeader;
     if (partial.compactColumnHeaderActions !== undefined) editorSettings.value.compactColumnHeaderActions = partial.compactColumnHeaderActions;
+    if (partial.defaultDataGridSortMode !== undefined) editorSettings.value.defaultDataGridSortMode = normalizeDefaultDataGridSortMode(partial.defaultDataGridSortMode);
+    if (partial.defaultDataGridSortDirection !== undefined) editorSettings.value.defaultDataGridSortDirection = normalizeDefaultDataGridSortDirection(partial.defaultDataGridSortDirection);
     if (partial.dataGridQuickEntry !== undefined) editorSettings.value.dataGridQuickEntry = partial.dataGridQuickEntry;
     if (partial.dataGridRenderMode !== undefined) editorSettings.value.dataGridRenderMode = normalizeDataGridRenderMode(partial.dataGridRenderMode);
     if (partial.dataGridSearchMode !== undefined) editorSettings.value.dataGridSearchMode = normalizeDataGridSearchMode(partial.dataGridSearchMode);

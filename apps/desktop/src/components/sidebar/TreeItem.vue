@@ -72,7 +72,7 @@ import * as api from "@/lib/backend/api";
 import { uuid } from "@/lib/common/utils";
 import { resolveDefaultDatabase } from "@/lib/database/defaultDatabase";
 import { canTreeNodePin, canTreeNodeShowExpander, treeItemPaddingLeft, usesFullWidthTreeLabel } from "@/lib/sidebar/sidebarTreeItemLayout";
-import { buildTableSelectSql } from "@/lib/table/tableSelectSql";
+import { buildTableSelectSql, quoteTableIdentifier } from "@/lib/table/tableSelectSql";
 import { buildTableDeleteTemplate, buildTableInsertTemplate, buildTableSelectTemplate, buildTableUpdateTemplate } from "@/lib/table/tableSqlTemplates";
 import { connectionFilePath, defaultSqliteBackupFileName, isMemorySqlitePath, sqliteBackupSourcePath } from "@/lib/connection/connectionFile";
 import { revealPathInFileManager } from "@/lib/backend/tauri";
@@ -1330,8 +1330,35 @@ async function openData() {
       return;
     }
 
-    const columns = cachedTableMeta?.columns ?? [];
-    const primaryKeys = cachedTableMeta?.primaryKeys ?? [];
+    let columns = cachedTableMeta?.columns ?? [];
+    let primaryKeys = cachedTableMeta?.primaryKeys ?? [];
+    let shouldRefreshTableMetaAfterOpen = shouldRefreshTableMeta;
+    const defaultSortDirection = settingsStore.editorSettings.defaultDataGridSortDirection;
+    const defaultSortMode = settingsStore.editorSettings.defaultDataGridSortMode;
+    if (defaultSortMode === "database" && columns.length === 0) {
+      try {
+        const loadedMetadata = await loadTableMetadata({
+          connectionId: node.connectionId,
+          database: node.database,
+          schema: querySchema,
+          tableName: node.label,
+          tableType,
+          databaseType: metadataDatabaseType,
+          driverProfile: config.driver_profile || config.db_type,
+          traceLogger: (event) => console.debug("[DBX][openData:metadata:trace]", { sourceTraceId: traceId, ...event }),
+        });
+        const nextTableMeta = tableMetadataToDataTabMeta(loadedMetadata.metadata, tableSchema);
+        columns = nextTableMeta.columns;
+        primaryKeys = nextTableMeta.primaryKeys;
+        queryStore.setTableMeta(tabId, nextTableMeta);
+        shouldRefreshTableMetaAfterOpen = false;
+        logPhase("metadata-loaded-for-sort", { tabId, columnCount: columns.length, primaryKeyCount: primaryKeys.length });
+      } catch (error) {
+        console.warn("[DBX][openData:metadata:sort-default:error]", { traceId, tabId, elapsed: elapsed(), error });
+      }
+    }
+    const defaultSortColumn = primaryKeys[0] ?? columns[0]?.name;
+    const defaultOrderBy = defaultSortMode === "database" && defaultSortColumn ? `${effectiveDbType === "neo4j" ? `n.${quoteTableIdentifier(effectiveDbType, defaultSortColumn)}` : quoteTableIdentifier(effectiveDbType, defaultSortColumn)} ${defaultSortDirection.toUpperCase()}` : undefined;
     const includeRowId = usesSyntheticRowIdKey(effectiveDbType, primaryKeys, tableType);
     const sql = await buildTableSelectSql({
       databaseType: effectiveDbType,
@@ -1340,6 +1367,7 @@ async function openData() {
       tableType,
       columns: columns.map((column) => column.name),
       primaryKeys,
+      orderBy: defaultOrderBy,
       limit,
       includeRowId,
     });
@@ -1360,9 +1388,26 @@ async function openData() {
       skipEnsureConnected: true,
       pagination: { limit, offset: 0 },
     });
+    if (defaultSortMode === "local") {
+      const currentTab = queryStore.tabs.find((t) => t.id === tabId);
+      const resultColumns = currentTab?.result?.columns ?? [];
+      const resultSortColumn = defaultSortColumn && resultColumns.includes(defaultSortColumn) ? defaultSortColumn : resultColumns[0];
+      const columnIndex = resultSortColumn ? resultColumns.findIndex((column) => column === resultSortColumn) : -1;
+      if (resultSortColumn && columnIndex >= 0) queryStore.sortTabResultLocally(tabId, resultSortColumn, columnIndex, defaultSortDirection);
+    } else {
+      const currentTab = queryStore.tabs.find((t) => t.id === tabId);
+      const columnIndex = defaultSortColumn ? columns.findIndex((column) => column.name === defaultSortColumn) : -1;
+      if (currentTab) {
+        currentTab.resultSortColumn = defaultSortColumn;
+        currentTab.resultSortColumnIndex = columnIndex >= 0 ? columnIndex : undefined;
+        currentTab.resultSortDirection = defaultSortColumn ? defaultSortDirection : undefined;
+        currentTab.resultSortMode = defaultSortColumn ? defaultSortMode : undefined;
+        currentTab.orderByInput = defaultOrderBy;
+      }
+    }
     console.info("[DBX][openData:execute:done]", { traceId, tabId, elapsed: elapsed() });
     logPhase("execute-tab-sql", { tabId });
-    if (shouldRefreshTableMeta && isCurrentDataTab()) {
+    if (shouldRefreshTableMetaAfterOpen && isCurrentDataTab()) {
       void refreshTableMetaInBackground();
       logPhase("metadata-started", { tabId });
     }
@@ -1403,7 +1448,7 @@ async function newQuery() {
   }
 }
 
-// SQL template helpers have been extracted to @/lib/tableSqlTemplates.ts
+// SQL template helpers have been extracted to @/lib/table/tableSqlTemplates.ts
 // ---- Template actions ----
 
 function openRedisInstanceInfo() {

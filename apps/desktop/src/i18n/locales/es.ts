@@ -156,6 +156,7 @@ export default withEnglishFallback({
     clearSelection: "Limpiar selección",
     sortByDate: "Ordenar por fecha de modificación",
     sortByFolder: "Ordenar por estructura de carpetas",
+    exportedCount: "Se han importado {count} archivos SQL",
   },
 
   connection: {
@@ -2508,6 +2509,10 @@ export default withEnglishFallback({
     searchConnection: "Buscar conexiones...",
     searchDatabase: "Buscar bases de datos...",
     searchSchema: "Buscar esquemas...",
+    deployScriptTitle: "Script de implementación",
+    deployScriptAllTitle: "Todos los scripts de implementación",
+    executeScript: "Ejecutar script",
+    deploy: "Siguiente",
   },
   schemaDiff: {
     optionsTitle: "Opciones de comparación",
@@ -2777,6 +2782,13 @@ export default withEnglishFallback({
     showColumnTypesInHeaderDescription: "Muestra el tipo de dato de cada columna directamente debajo del nombre de la columna.",
     compactColumnHeaderActions: "Compactar herramientas del encabezado",
     compactColumnHeaderActionsDescription: "Mueve formatear y filtrar a un menú de más acciones para priorizar el nombre de columna.",
+    defaultDataGridSortMode: "Orden predeterminado de datos",
+    defaultDataGridSortModeDescription: "Elige el alcance y la dirección predeterminados al abrir datos de tabla o hacer clic en el icono de orden del encabezado.",
+    defaultDataGridSortModeDatabase: "Ordenar en base de datos",
+    defaultDataGridSortModeCurrentPage: "Ordenar página actual",
+    defaultDataGridSortDirection: "Dirección",
+    defaultDataGridSortDirectionAsc: "Ascendente",
+    defaultDataGridSortDirectionDesc: "Descendente",
     dataGridQuickEntry: "Entrada rápida en grilla",
     dataGridQuickEntryDescription: "Al activarlo, editar una celda o llenar la fila vacía inferior se guarda en la base de datos al perder el foco. Agiliza la captura frecuente, pero puede causar escrituras accidentales.",
     infiniteScroll: "Carga de desplazamiento infinito",

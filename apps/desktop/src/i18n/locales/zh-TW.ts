@@ -156,6 +156,7 @@ export default withEnglishFallback({
     clearSelection: "清除選取",
     sortByDate: "依修改日期排序",
     sortByFolder: "依資料夾結構排序",
+    exportedCount: "已匯入 {count} 個 SQL 檔案",
   },
 
   connection: {
@@ -2410,6 +2411,10 @@ export default withEnglishFallback({
     searchConnection: "搜尋連線...",
     searchDatabase: "搜尋資料庫...",
     searchSchema: "搜尋結構描述...",
+    deployScriptTitle: "部署指令碼",
+    deployScriptAllTitle: "全部部署指令碼",
+    executeScript: "執行指令碼",
+    deploy: "下一步",
   },
   schemaDiff: {
     optionsTitle: "比較選項",
@@ -2673,6 +2678,13 @@ export default withEnglishFallback({
     showColumnTypesInHeaderDescription: "直接在資料表格欄位名稱下方顯示每個欄位的資料類型。",
     compactColumnHeaderActions: "收起欄位表頭工具",
     compactColumnHeaderActionsDescription: "將格式設定和本機篩選工具移到更多選單，讓欄位名稱優先顯示。",
+    defaultDataGridSortMode: "資料排序預設值",
+    defaultDataGridSortModeDescription: "開啟資料表資料或點擊欄位表頭排序圖示時，預設使用的排序範圍和方向。",
+    defaultDataGridSortModeDatabase: "資料庫排序",
+    defaultDataGridSortModeCurrentPage: "目前頁排序",
+    defaultDataGridSortDirection: "排序方向",
+    defaultDataGridSortDirectionAsc: "遞增",
+    defaultDataGridSortDirectionDesc: "遞減",
     dataGridQuickEntry: "表格快速輸入",
     dataGridQuickEntryDescription: "開啟後，編輯儲存格或填寫底部空白列並離焦會立即儲存到資料庫。適合高頻輸入，但有誤操作風險。",
     infiniteScroll: "無限滾動載入",

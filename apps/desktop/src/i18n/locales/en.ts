@@ -154,6 +154,7 @@ export default {
     clearSelection: "Clear Selection",
     sortByDate: "Sort by Date Modified",
     sortByFolder: "Sort by Folder Structure",
+    exportedCount: "Imported {count} SQL files",
   },
 
   connection: {
@@ -2595,6 +2596,10 @@ export default {
     searchConnection: "Search connections...",
     searchDatabase: "Search databases...",
     searchSchema: "Search schemas...",
+    deployScriptTitle: "Deployment Script",
+    deployScriptAllTitle: "All Deployment Scripts",
+    executeScript: "Execute Script",
+    deploy: "Next",
   },
   schemaDiff: {
     optionsTitle: "Compare Options",
@@ -2864,6 +2869,13 @@ export default {
     showColumnTypesInHeaderDescription: "Display each column's data type directly below grid column names.",
     compactColumnHeaderActions: "Compact column header tools",
     compactColumnHeaderActionsDescription: "Move formatter and local filter tools into a more menu so column names get priority.",
+    defaultDataGridSortMode: "Default data sort",
+    defaultDataGridSortModeDescription: "Choose the default sort scope and direction used when opening table data or clicking a column header sort icon.",
+    defaultDataGridSortModeDatabase: "Database sort",
+    defaultDataGridSortModeCurrentPage: "Current page sort",
+    defaultDataGridSortDirection: "Sort direction",
+    defaultDataGridSortDirectionAsc: "Ascending",
+    defaultDataGridSortDirectionDesc: "Descending",
     dataGridQuickEntry: "Quick grid entry",
     dataGridQuickEntryDescription: "When enabled, editing a cell or filling the bottom blank row saves to the database as soon as focus leaves. Useful for frequent entry, but it can cause accidental writes.",
     infiniteScroll: "Infinite scroll loading",

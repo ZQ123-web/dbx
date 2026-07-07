@@ -156,6 +156,7 @@ export default withEnglishFallback({
     clearSelection: "Limpar seleção",
     sortByDate: "Ordenar por data de modificação",
     sortByFolder: "Ordenar por estrutura de pastas",
+    exportedCount: "Importados {count} arquivos SQL",
   },
 
   connection: {
@@ -2507,6 +2508,10 @@ export default withEnglishFallback({
     searchConnection: "Pesquisar conexões...",
     searchDatabase: "Pesquisar bancos de dados...",
     searchSchema: "Pesquisar schemas...",
+    deployScriptTitle: "Script de implantação",
+    deployScriptAllTitle: "Todos os scripts de implantação",
+    executeScript: "Executar script",
+    deploy: "Próximo",
   },
   schemaDiff: {
     optionsTitle: "Opções de Comparação",
@@ -2776,6 +2781,13 @@ export default withEnglishFallback({
     showColumnTypesInHeaderDescription: "Exibir o tipo de dado de cada coluna diretamente abaixo dos nomes das colunas da grade.",
     compactColumnHeaderActions: "Ferramentas compactas no cabeçalho da coluna",
     compactColumnHeaderActionsDescription: "Mover as ferramentas de formatação e filtro local para um menu de mais opções para que os nomes das colunas tenham prioridade.",
+    defaultDataGridSortMode: "Ordenação padrão dos dados",
+    defaultDataGridSortModeDescription: "Escolha o escopo e a direção padrão ao abrir dados da tabela ou clicar no ícone de ordenação do cabeçalho.",
+    defaultDataGridSortModeDatabase: "Ordenar no banco",
+    defaultDataGridSortModeCurrentPage: "Ordenar página atual",
+    defaultDataGridSortDirection: "Direção",
+    defaultDataGridSortDirectionAsc: "Crescente",
+    defaultDataGridSortDirectionDesc: "Decrescente",
     dataGridQuickEntry: "Entrada rápida na grade",
     dataGridQuickEntryDescription: "Quando ativado, editar uma célula ou preencher a linha vazia inferior salva no banco de dados assim que o foco sai. Ajuda na entrada frequente, mas pode causar gravações acidentais.",
     infiniteScroll: "Carregamento por rolagem infinita",

@@ -155,6 +155,7 @@ export default withEnglishFallback({
     clearSelection: "Cancella selezione",
     sortByDate: "Ordina per data di modifica",
     sortByFolder: "Ordina per struttura cartelle",
+    exportedCount: "Importati {count} file SQL",
   },
 
   connection: {
@@ -2506,6 +2507,10 @@ export default withEnglishFallback({
     searchConnection: "Cerca connessioni...",
     searchDatabase: "Cerca database...",
     searchSchema: "Cerca schemi...",
+    deployScriptTitle: "Script di distribuzione",
+    deployScriptAllTitle: "Tutti gli script di distribuzione",
+    executeScript: "Esegui script",
+    deploy: "Avanti",
   },
   schemaDiff: {
     optionsTitle: "Opzioni di Confronto",
@@ -2775,6 +2780,13 @@ export default withEnglishFallback({
     showColumnTypesInHeaderDescription: "Visualizza il tipo di dato di ciascuna colonna direttamente sotto i nomi delle colonne nella griglia.",
     compactColumnHeaderActions: "Strumenti intestazione colonna compatti",
     compactColumnHeaderActionsDescription: "Sposta gli strumenti del formattatore e dei filtri locali in un menu 'altro' in modo che i nomi delle colonne abbiano la priorità.",
+    defaultDataGridSortMode: "Ordinamento dati predefinito",
+    defaultDataGridSortModeDescription: "Scegli ambito e direzione predefiniti usati aprendo i dati tabella o cliccando l'icona di ordinamento nell'intestazione.",
+    defaultDataGridSortModeDatabase: "Ordina nel database",
+    defaultDataGridSortModeCurrentPage: "Ordina pagina corrente",
+    defaultDataGridSortDirection: "Direzione",
+    defaultDataGridSortDirectionAsc: "Crescente",
+    defaultDataGridSortDirectionDesc: "Decrescente",
     dataGridQuickEntry: "Inserimento rapido griglia",
     dataGridQuickEntryDescription: "Se attivo, la modifica di una cella o la compilazione della riga vuota in fondo viene salvata nel database appena il focus esce. Utile per inserimenti frequenti, ma può causare scritture accidentali.",
     infiniteScroll: "Caricamento a scorrimento infinito",
